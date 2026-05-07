@@ -1,0 +1,4 @@
+# This file ensures the images directory is tracked by git
+# Default images will be added here:
+# - default-avatar.png (graduation cap icon)
+# - university-bg.jpg (university background image)

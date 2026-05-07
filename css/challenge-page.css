@@ -1,0 +1,322 @@
+/**
+ * Challenge Page CSS - Styles for Challenge Page Template
+ * Graduation VIP Website
+ */
+
+/* ==================== Challenge Page Layout ==================== */
+
+.challenge-page {
+    min-height: 100vh;
+    padding: var(--spacing-3xl) 0;
+}
+
+/* ==================== Header Section ==================== */
+
+.challenge-header {
+    text-align: center;
+    margin-bottom: var(--spacing-3xl);
+}
+
+.challenge-header__title {
+    font-size: var(--font-size-5xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.challenge-header__subtitle {
+    font-size: var(--font-size-xl);
+    color: var(--color-white);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+/* ==================== Challenge Form ==================== */
+
+.challenge-form {
+    max-width: 800px;
+    margin: 0 auto var(--spacing-3xl);
+}
+
+.challenge-form__card {
+    background: var(--color-black-secondary);
+    border: 2px solid var(--color-gold-primary);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-2xl);
+    box-shadow: var(--shadow-gold);
+}
+
+.challenge-form__question {
+    margin-bottom: var(--spacing-2xl);
+}
+
+.challenge-form__question:last-of-type {
+    margin-bottom: var(--spacing-xl);
+}
+
+.challenge-form__question-number {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    background: var(--color-gold-primary);
+    color: var(--color-black-primary);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 32px;
+    font-weight: var(--font-weight-bold);
+    margin-left: var(--spacing-sm);
+}
+
+.challenge-form__question-text {
+    font-size: var(--font-size-lg);
+    color: var(--color-gold-primary);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--spacing-md);
+}
+
+/* ==================== Rating Input ==================== */
+
+.challenge-form__rating {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.challenge-form__rating-slider {
+    width: 100%;
+    height: 8px;
+    background: var(--color-black-light);
+    border-radius: var(--radius-full);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.challenge-form__rating-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    background: var(--color-gold-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: var(--shadow-gold);
+    transition: all var(--transition-fast);
+}
+
+.challenge-form__rating-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}
+
+.challenge-form__rating-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    background: var(--color-gold-primary);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+    box-shadow: var(--shadow-gold);
+    transition: all var(--transition-fast);
+}
+
+.challenge-form__rating-slider::-moz-range-thumb:hover {
+    transform: scale(1.2);
+}
+
+.challenge-form__rating-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.challenge-form__rating-value {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-black);
+    color: var(--color-gold-primary);
+}
+
+.challenge-form__rating-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray);
+}
+
+/* ==================== Submit Button ==================== */
+
+.challenge-form__submit {
+    width: 100%;
+    margin-top: var(--spacing-lg);
+}
+
+/* ==================== Responses Section ==================== */
+
+.challenge-responses {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.challenge-responses__header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.challenge-responses__title {
+    font-size: var(--font-size-4xl);
+    margin-bottom: var(--spacing-md);
+}
+
+.challenge-responses__count {
+    font-size: var(--font-size-lg);
+    color: var(--color-white);
+}
+
+.challenge-responses__list {
+    display: grid;
+    gap: var(--spacing-xl);
+}
+
+/* ==================== Response Card ==================== */
+
+.challenge-response {
+    background: var(--color-black-secondary);
+    border: 1px solid var(--color-black-light);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-xl);
+    transition: all var(--transition-base);
+}
+
+.challenge-response:hover {
+    border-color: var(--color-gold-primary);
+    box-shadow: var(--shadow-gold);
+    transform: translateY(-2px);
+}
+
+.challenge-response__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--color-gold-primary);
+}
+
+.challenge-response__date {
+    font-size: var(--font-size-sm);
+    color: var(--color-gray);
+}
+
+.challenge-response__rating {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.challenge-response__rating-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gold-primary);
+}
+
+.challenge-response__rating-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-gray);
+}
+
+.challenge-response__body {
+    display: grid;
+    gap: var(--spacing-lg);
+}
+
+.challenge-response__answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.challenge-response__question {
+    font-size: var(--font-size-sm);
+    color: var(--color-gold-primary);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.challenge-response__text {
+    font-size: var(--font-size-base);
+    color: var(--color-white);
+    line-height: var(--line-height-relaxed);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* ==================== Empty State ==================== */
+
+.challenge-responses__empty {
+    text-align: center;
+    padding: var(--spacing-3xl);
+    background: var(--color-black-secondary);
+    border: 2px dashed var(--color-gold-primary);
+    border-radius: var(--radius-lg);
+}
+
+.challenge-responses__empty-icon {
+    font-size: var(--font-size-6xl);
+    color: var(--color-gold-primary);
+    margin-bottom: var(--spacing-lg);
+}
+
+.challenge-responses__empty-text {
+    font-size: var(--font-size-xl);
+    color: var(--color-white);
+}
+
+/* ==================== Responsive Design ==================== */
+
+@media (max-width: 768px) {
+    .challenge-page {
+        padding: var(--spacing-2xl) 0;
+    }
+    
+    .challenge-header__title {
+        font-size: var(--font-size-4xl);
+    }
+    
+    .challenge-header__subtitle {
+        font-size: var(--font-size-lg);
+    }
+    
+    .challenge-form__card {
+        padding: var(--spacing-lg);
+    }
+    
+    .challenge-form__question-text {
+        font-size: var(--font-size-base);
+    }
+    
+    .challenge-response {
+        padding: var(--spacing-lg);
+    }
+    
+    .challenge-response__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--spacing-sm);
+    }
+}
+
+@media (max-width: 480px) {
+    .challenge-page {
+        padding: var(--spacing-xl) 0;
+    }
+    
+    .challenge-form__card {
+        padding: var(--spacing-md);
+    }
+    
+    .challenge-form__question {
+        margin-bottom: var(--spacing-lg);
+    }
+    
+    .challenge-response__rating-value {
+        font-size: var(--font-size-xl);
+    }
+}

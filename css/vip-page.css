@@ -1,0 +1,251 @@
+/**
+ * VIP Page CSS - Styles for VIP Graduation Page Template
+ * Graduation VIP Website
+ */
+
+/* ==================== VIP Page Layout ==================== */
+
+.vip-page {
+    min-height: 100vh;
+    padding: var(--spacing-2xl) 0;
+}
+
+/* ==================== Hero Section ==================== */
+
+.vip-hero {
+    text-align: center;
+    padding: var(--spacing-3xl) 0;
+    margin-bottom: var(--spacing-3xl);
+}
+
+.vip-hero__avatar {
+    margin: 0 auto var(--spacing-xl);
+}
+
+.vip-hero__name {
+    font-size: var(--font-size-5xl);
+    font-weight: var(--font-weight-black);
+    color: var(--color-gold-primary);
+    margin-bottom: var(--spacing-md);
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+}
+
+.vip-hero__welcome {
+    font-size: var(--font-size-xl);
+    color: var(--color-white);
+    max-width: 800px;
+    margin: 0 auto var(--spacing-xl);
+    line-height: var(--line-height-relaxed);
+}
+
+/* ==================== Countdown Section ==================== */
+
+.vip-countdown {
+    background: var(--color-black-secondary);
+    border: 2px solid var(--color-gold-primary);
+    border-radius: var(--radius-xl);
+    padding: var(--spacing-2xl);
+    margin-bottom: var(--spacing-3xl);
+    box-shadow: var(--shadow-gold);
+}
+
+.vip-countdown__title {
+    text-align: center;
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+.vip-countdown__timer {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+    flex-wrap: wrap;
+}
+
+.vip-countdown__unit {
+    text-align: center;
+    min-width: 100px;
+}
+
+.vip-countdown__value {
+    display: block;
+    font-size: var(--font-size-5xl);
+    font-weight: var(--font-weight-black);
+    color: var(--color-gold-primary);
+    line-height: 1;
+    margin-bottom: var(--spacing-sm);
+}
+
+.vip-countdown__label {
+    display: block;
+    font-size: var(--font-size-base);
+    color: var(--color-white);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.vip-countdown__congratulations {
+    text-align: center;
+    font-size: var(--font-size-3xl);
+    color: var(--color-gold-primary);
+    font-weight: var(--font-weight-bold);
+}
+
+/* ==================== Success Quote Section ==================== */
+
+.vip-quote {
+    text-align: center;
+    padding: var(--spacing-3xl) var(--spacing-xl);
+    margin-bottom: var(--spacing-3xl);
+    position: relative;
+}
+
+.vip-quote::before,
+.vip-quote::after {
+    content: '"';
+    font-size: var(--font-size-6xl);
+    color: var(--color-gold-primary);
+    opacity: 0.3;
+    position: absolute;
+    font-family: Georgia, serif;
+}
+
+.vip-quote::before {
+    top: 0;
+    right: var(--spacing-xl);
+}
+
+.vip-quote::after {
+    bottom: 0;
+    left: var(--spacing-xl);
+}
+
+.vip-quote__text {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gold-primary);
+    font-style: italic;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: var(--line-height-relaxed);
+}
+
+/* ==================== University Gallery Section ==================== */
+
+.vip-gallery {
+    margin-bottom: var(--spacing-3xl);
+}
+
+.vip-gallery__title {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+/* Gallery grid handled by gallery component */
+
+/* ==================== Message Box Section ==================== */
+
+.vip-messages {
+    margin-bottom: var(--spacing-3xl);
+}
+
+.vip-messages__header {
+    text-align: center;
+    margin-bottom: var(--spacing-2xl);
+}
+
+.vip-messages__title {
+    margin-bottom: var(--spacing-lg);
+}
+
+.vip-messages__cta {
+    margin: 0 auto;
+}
+
+/* Message box handled by message-box component */
+
+/* ==================== Audio Player Section ==================== */
+
+.vip-audio {
+    position: fixed;
+    bottom: var(--spacing-lg);
+    left: var(--spacing-lg);
+    z-index: var(--z-index-fixed);
+}
+
+/* Audio player handled by audio-player component */
+
+/* ==================== Responsive Design ==================== */
+
+@media (max-width: 768px) {
+    .vip-page {
+        padding: var(--spacing-xl) 0;
+    }
+    
+    .vip-hero {
+        padding: var(--spacing-2xl) 0;
+        margin-bottom: var(--spacing-2xl);
+    }
+    
+    .vip-hero__name {
+        font-size: var(--font-size-4xl);
+    }
+    
+    .vip-hero__welcome {
+        font-size: var(--font-size-lg);
+    }
+    
+    .vip-countdown {
+        padding: var(--spacing-lg);
+        margin-bottom: var(--spacing-2xl);
+    }
+    
+    .vip-countdown__title {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .vip-countdown__unit {
+        min-width: 80px;
+    }
+    
+    .vip-countdown__value {
+        font-size: var(--font-size-4xl);
+    }
+    
+    .vip-quote {
+        padding: var(--spacing-2xl) var(--spacing-md);
+        margin-bottom: var(--spacing-2xl);
+    }
+    
+    .vip-quote__text {
+        font-size: var(--font-size-xl);
+    }
+    
+    .vip-audio {
+        bottom: var(--spacing-md);
+        left: var(--spacing-md);
+    }
+}
+
+@media (max-width: 480px) {
+    .vip-countdown__timer {
+        gap: var(--spacing-md);
+    }
+    
+    .vip-countdown__unit {
+        min-width: 70px;
+    }
+    
+    .vip-countdown__value {
+        font-size: var(--font-size-3xl);
+    }
+    
+    .vip-countdown__label {
+        font-size: var(--font-size-sm);
+    }
+    
+    .vip-quote::before,
+    .vip-quote::after {
+        font-size: var(--font-size-4xl);
+    }
+}

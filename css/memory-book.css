@@ -1,0 +1,294 @@
+/**
+ * Memory Book CSS - Styles for Memory Book Template
+ * Graduation VIP Website
+ */
+
+/* ==================== Memory Book Layout ==================== */
+
+.memory-book {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-2xl);
+}
+
+/* ==================== Book Container ==================== */
+
+.memory-book__container {
+    perspective: 2000px;
+    max-width: 900px;
+    width: 100%;
+}
+
+.memory-book__book {
+    position: relative;
+    width: 100%;
+    height: 600px;
+    transform-style: preserve-3d;
+    transition: transform var(--transition-slow);
+}
+
+/* ==================== Book Pages ==================== */
+
+.memory-book__page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        #f9f6f0,
+        #f5f2e8
+    );
+    border: 2px solid var(--color-gold-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-3xl);
+    box-shadow: var(--shadow-2xl);
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease-in-out;
+    overflow-y: auto;
+}
+
+.memory-book__page.turning {
+    transform: rotateY(-180deg);
+}
+
+.memory-book__page.turned {
+    transform: rotateY(-180deg);
+    visibility: hidden;
+}
+
+/* ==================== Page Content ==================== */
+
+.memory-book__page-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: var(--color-black-primary);
+}
+
+.memory-book__page-header {
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--color-gold-primary);
+}
+
+.memory-book__page-number {
+    font-size: var(--font-size-sm);
+    color: var(--color-gold-dark);
+    font-weight: var(--font-weight-semibold);
+}
+
+.memory-book__message-text {
+    flex: 1;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-black-secondary);
+    font-family: var(--font-secondary);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.memory-book__message-meta {
+    margin-top: var(--spacing-lg);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid var(--color-gold-primary);
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-dark);
+    text-align: left;
+}
+
+/* ==================== Empty State ==================== */
+
+.memory-book__empty {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.memory-book__empty-icon {
+    font-size: var(--font-size-6xl);
+    color: var(--color-gold-primary);
+    margin-bottom: var(--spacing-lg);
+}
+
+.memory-book__empty-title {
+    font-size: var(--font-size-3xl);
+    color: var(--color-gold-dark);
+    margin-bottom: var(--spacing-md);
+}
+
+.memory-book__empty-text {
+    font-size: var(--font-size-lg);
+    color: var(--color-black-secondary);
+    margin-bottom: var(--spacing-xl);
+}
+
+/* ==================== Navigation Controls ==================== */
+
+.memory-book__controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: var(--spacing-xl);
+    gap: var(--spacing-md);
+}
+
+.memory-book__nav-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background: var(--color-gold-primary);
+    color: var(--color-black-primary);
+    border: none;
+    border-radius: 50%;
+    font-size: var(--font-size-xl);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-gold);
+}
+
+.memory-book__nav-btn:hover:not(:disabled) {
+    background: var(--color-gold-secondary);
+    transform: scale(1.1);
+}
+
+.memory-book__nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.memory-book__page-indicator {
+    font-size: var(--font-size-base);
+    color: var(--color-gold-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ==================== Write Message Button ==================== */
+
+.memory-book__write-btn {
+    position: fixed;
+    bottom: var(--spacing-2xl);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-index-fixed);
+}
+
+/* ==================== Message Form Modal ==================== */
+
+.memory-book__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+}
+
+.memory-book__form-textarea {
+    min-height: 200px;
+    font-family: var(--font-secondary);
+    line-height: var(--line-height-relaxed);
+}
+
+.memory-book__char-counter {
+    text-align: left;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray);
+}
+
+.memory-book__char-counter.warning {
+    color: var(--color-warning);
+}
+
+.memory-book__char-counter.error {
+    color: var(--color-error);
+}
+
+/* ==================== Decorative Elements ==================== */
+
+.memory-book__decoration {
+    position: absolute;
+    pointer-events: none;
+}
+
+.memory-book__decoration--top-right {
+    top: var(--spacing-lg);
+    right: var(--spacing-lg);
+    width: 60px;
+    height: 60px;
+    border-top: 3px solid var(--color-gold-primary);
+    border-right: 3px solid var(--color-gold-primary);
+    opacity: 0.3;
+}
+
+.memory-book__decoration--bottom-left {
+    bottom: var(--spacing-lg);
+    left: var(--spacing-lg);
+    width: 60px;
+    height: 60px;
+    border-bottom: 3px solid var(--color-gold-primary);
+    border-left: 3px solid var(--color-gold-primary);
+    opacity: 0.3;
+}
+
+/* ==================== Responsive Design ==================== */
+
+@media (max-width: 768px) {
+    .memory-book {
+        padding: var(--spacing-lg);
+    }
+    
+    .memory-book__book {
+        height: 500px;
+    }
+    
+    .memory-book__page {
+        padding: var(--spacing-2xl);
+    }
+    
+    .memory-book__message-text {
+        font-size: var(--font-size-base);
+    }
+    
+    .memory-book__nav-btn {
+        width: 44px;
+        height: 44px;
+        font-size: var(--font-size-lg);
+    }
+    
+    .memory-book__write-btn {
+        bottom: var(--spacing-lg);
+    }
+}
+
+@media (max-width: 480px) {
+    .memory-book {
+        padding: var(--spacing-md);
+    }
+    
+    .memory-book__book {
+        height: 450px;
+    }
+    
+    .memory-book__page {
+        padding: var(--spacing-lg);
+    }
+    
+    .memory-book__empty-icon {
+        font-size: var(--font-size-4xl);
+    }
+    
+    .memory-book__empty-title {
+        font-size: var(--font-size-2xl);
+    }
+    
+    .memory-book__empty-text {
+        font-size: var(--font-size-base);
+    }
+}

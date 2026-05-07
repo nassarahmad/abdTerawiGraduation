@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار معالج الوسائط</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        h2 {
+            color: #666;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        input[type="file"] {
+            margin: 10px 0;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border-left: 4px solid #4CAF50;
+        }
+        .error {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+        img {
+            max-width: 100%;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .fail {
+            color: #f44336;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 اختبار معالج الوسائط</h1>
+
+    <!-- اختبار معالجة الصور -->
+    <div class="test-section">
+        <h2>1. اختبار معالجة الصور (processImage)</h2>
+        <input type="file" id="imageInput" accept="image/*">
+        <button onclick="testProcessImage()">معالجة الصورة</button>
+        <div id="imageResult"></div>
+    </div>
+
+    <!-- اختبار إنشاء صورة مصغرة -->
+    <div class="test-section">
+        <h2>2. اختبار إنشاء صورة مصغرة (createThumbnail)</h2>
+        <button onclick="testCreateThumbnail()">إنشاء صورة مصغرة</button>
+        <div id="thumbnailResult"></div>
+    </div>
+
+    <!-- اختبار التحقق من صيغة الصورة -->
+    <div class="test-section">
+        <h2>3. اختبار التحقق من صيغة الصورة (validateImageFormat)</h2>
+        <input type="file" id="validateInput" accept="*/*">
+        <button onclick="testValidateImage()">التحقق من الصيغة</button>
+        <div id="validateResult"></div>
+    </div>
+
+    <!-- اختبار تحميل الصوت -->
+    <div class="test-section">
+        <h2>4. اختبار تحميل الصوت (loadAudio)</h2>
+        <input type="file" id="audioInput" accept="audio/*">
+        <button onclick="testLoadAudio()">تحميل الصوت</button>
+        <div id="audioResult"></div>
+    </div>
+
+    <!-- اختبار توليد QR Code -->
+    <div class="test-section">
+        <h2>5. اختبار توليد رمز QR (generateQRCode)</h2>
+        <input type="text" id="urlInput" value="https://ahmad2024.graduation.site" style="width: 100%; padding: 8px; margin: 10px 0;">
+        <button onclick="testGenerateQR()">توليد رمز QR</button>
+        <div id="qrResult"></div>
+    </div>
+
+    <script src="js/media-handler.js"></script>
+    <script>
+        // اختبار معالجة الصور
+        async function testProcessImage() {
+            const input = document.getElementById('imageInput');
+            const result = document.getElementById('imageResult');
+            
+            if (!input.files || !input.files[0]) {
+                result.innerHTML = '<div class="result error">❌ يرجى اختيار صورة أولاً</div>';
+                return;
+            }
+            
+            const file = input.files[0];
+            result.innerHTML = '<div class="result">⏳ جاري معالجة الصورة...</div>';
+            
+            const response = await MediaHandler.processImage(file, 800, 800);
+            
+            if (response.success) {
+                result.innerHTML = `
+                    <div class="result">
+                        <span class="success">✅ تمت معالجة الصورة بنجاح</span>
+                        <img src="${response.data}" alt="Processed Image">
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="result error">
+                        <span class="fail">❌ فشلت المعالجة</span><br>
+                        الخطأ: ${response.error}<br>
+                        الرسالة: ${response.message}
+                    </div>
+                `;
+            }
+        }
+
+        // اختبار إنشاء صورة مصغرة
+        async function testCreateThumbnail() {
+            const result = document.getElementById('thumbnailResult');
+            
+            // استخدام صورة تجريبية
+            const testImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC';
+            
+            result.innerHTML = '<div class="result">⏳ جاري إنشاء الصورة المصغرة...</div>';
+            
+            const response = await MediaHandler.createThumbnail(testImageData, 100);
+            
+            if (response.success) {
+                result.innerHTML = `
+                    <div class="result">
+                        <span class="success">✅ تم إنشاء الصورة المصغرة بنجاح</span>
+                        <img src="${response.data}" alt="Thumbnail">
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="result error">
+                        <span class="fail">❌ فشل الإنشاء</span><br>
+                        الخطأ: ${response.error}<br>
+                        الرسالة: ${response.message}
+                    </div>
+                `;
+            }
+        }
+
+        // اختبار التحقق من صيغة الصورة
+        function testValidateImage() {
+            const input = document.getElementById('validateInput');
+            const result = document.getElementById('validateResult');
+            
+            if (!input.files || !input.files[0]) {
+                result.innerHTML = '<div class="result error">❌ يرجى اختيار ملف أولاً</div>';
+                return;
+            }
+            
+            const file = input.files[0];
+            const response = MediaHandler.validateImageFormat(file);
+            
+            if (response.valid) {
+                result.innerHTML = `
+                    <div class="result">
+                        <span class="success">✅ الصورة صالحة</span><br>
+                        النوع: ${file.type}<br>
+                        الحجم: ${(file.size / 1024).toFixed(2)} KB
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="result error">
+                        <span class="fail">❌ الصورة غير صالحة</span><br>
+                        الخطأ: ${response.error}<br>
+                        الرسالة: ${response.message}
+                    </div>
+                `;
+            }
+        }
+
+        // اختبار تحميل الصوت
+        async function testLoadAudio() {
+            const input = document.getElementById('audioInput');
+            const result = document.getElementById('audioResult');
+            
+            if (!input.files || !input.files[0]) {
+                result.innerHTML = '<div class="result error">❌ يرجى اختيار ملف صوتي أولاً</div>';
+                return;
+            }
+            
+            const file = input.files[0];
+            result.innerHTML = '<div class="result">⏳ جاري تحميل الصوت...</div>';
+            
+            const response = await MediaHandler.loadAudio(file);
+            
+            if (response.success) {
+                result.innerHTML = `
+                    <div class="result">
+                        <span class="success">✅ تم تحميل الصوت بنجاح</span><br>
+                        الحجم: ${(file.size / 1024).toFixed(2)} KB<br>
+                        <audio controls src="${response.data}" style="width: 100%; margin-top: 10px;"></audio>
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="result error">
+                        <span class="fail">❌ فشل التحميل</span><br>
+                        الخطأ: ${response.error}<br>
+                        الرسالة: ${response.message}
+                    </div>
+                `;
+            }
+        }
+
+        // اختبار توليد QR Code
+        function testGenerateQR() {
+            const input = document.getElementById('urlInput');
+            const result = document.getElementById('qrResult');
+            
+            const url = input.value.trim();
+            
+            if (!url) {
+                result.innerHTML = '<div class="result error">❌ يرجى إدخال رابط</div>';
+                return;
+            }
+            
+            result.innerHTML = '<div class="result">⏳ جاري توليد رمز QR...</div>';
+            
+            const response = MediaHandler.generateQRCode(url);
+            
+            if (response.success) {
+                result.innerHTML = `
+                    <div class="result">
+                        <span class="success">✅ تم توليد رمز QR بنجاح</span><br>
+                        الرابط: ${url}<br>
+                        <img src="${response.data}" alt="QR Code" style="width: 250px; height: 250px;">
+                    </div>
+                `;
+            } else {
+                result.innerHTML = `
+                    <div class="result error">
+                        <span class="fail">❌ فشل التوليد</span><br>
+                        الخطأ: ${response.error}<br>
+                        الرسالة: ${response.message}
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار سريع - Storage Module Quick Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-output {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-family: monospace;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+        }
+        .pass { color: #28a745; }
+        .fail { color: #dc3545; }
+        .info { color: #17a2b8; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+            width: 100%;
+        }
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <h1>اختبار سريع لوحدة التخزين</h1>
+    <button onclick="runAllTests()">تشغيل جميع الاختبارات</button>
+    <div class="test-output" id="output"></div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const span = document.createElement('span');
+            span.className = type;
+            span.textContent = message + '\n';
+            output.appendChild(span);
+        }
+
+        function runAllTests() {
+            document.getElementById('output').innerHTML = '';
+            localStorage.clear(); // Start fresh
+            
+            let passed = 0;
+            let failed = 0;
+
+            function assert(condition, message) {
+                if (condition) {
+                    log('✓ ' + message, 'pass');
+                    passed++;
+                } else {
+                    log('✗ ' + message, 'fail');
+                    failed++;
+                }
+            }
+
+            log('='.repeat(60), 'info');
+            log('Test 1: Save and Load Site', 'info');
+            log('='.repeat(60), 'info');
+            
+            const subdomain = 'ahmad2024';
+            const siteData = {
+                template: 'vip-page',
+                graduateData: {
+                    name: 'أحمد محمد',
+                    photo: 'data:image/jpeg;base64,test',
+                    welcomeMessage: 'مرحباً بكم',
+                    graduationDate: '2024-06-15T10:00:00Z',
+                    successQuote: 'النهاية مجرد بداية',
+                    universityPhotos: [],
+                    backgroundMusic: null
+                }
+            };
+
+            const saveResult = Storage.saveSite(subdomain, siteData);
+            assert(saveResult.success, 'Site saved successfully');
+            
+            const loadResult = Storage.loadSite(subdomain);
+            assert(loadResult.success, 'Site loaded successfully');
+            assert(loadResult.data !== null, 'Site data is not null');
+            assert(loadResult.data.subdomain === subdomain, 'Subdomain matches');
+            assert(loadResult.data.graduateData.name === 'أحمد محمد', 'Graduate name matches');
+            assert(loadResult.data.createdAt !== undefined, 'createdAt exists');
+            assert(loadResult.data.updatedAt !== undefined, 'updatedAt exists');
+            assert(Array.isArray(loadResult.data.messages), 'Messages array initialized');
+            assert(loadResult.data.visitorCount === 0, 'Visitor count is 0');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 2: Site Exists', 'info');
+            log('='.repeat(60), 'info');
+            
+            assert(Storage.siteExists(subdomain), 'Existing site returns true');
+            assert(!Storage.siteExists('nonexistent'), 'Non-existent site returns false');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 3: Messages', 'info');
+            log('='.repeat(60), 'info');
+            
+            const msgSubdomain = 'messages2024';
+            Storage.saveSite(msgSubdomain, {
+                template: 'vip-page',
+                graduateData: { name: 'Test' }
+            });
+
+            const msg1 = Storage.saveMessage(msgSubdomain, { text: 'مبروك التخرج!' });
+            assert(msg1.success, 'Message 1 saved');
+            assert(msg1.messageId !== null, 'Message 1 has ID');
+
+            const msg2 = Storage.saveMessage(msgSubdomain, { text: 'ألف مبروك' });
+            assert(msg2.success, 'Message 2 saved');
+
+            const messages = Storage.getMessages(msgSubdomain);
+            assert(messages.success, 'Messages retrieved');
+            assert(messages.data.length === 2, 'Two messages retrieved');
+            assert(messages.data[0].text === 'مبروك التخرج!', 'Message 1 text matches');
+            assert(messages.data[0].timestamp !== undefined, 'Message has timestamp');
+            assert(messages.data[0].type === 'guest-message', 'Message has type');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 4: Visitor Counter', 'info');
+            log('='.repeat(60), 'info');
+            
+            const visitorSubdomain = 'visitor2024';
+            Storage.saveSite(visitorSubdomain, {
+                template: 'challenge-page',
+                graduateData: { name: 'Test' }
+            });
+
+            let count = Storage.getVisitorCount(visitorSubdomain);
+            assert(count.success && count.count === 0, 'Initial count is 0');
+
+            for (let i = 1; i <= 3; i++) {
+                const inc = Storage.incrementVisitorCount(visitorSubdomain);
+                assert(inc.success && inc.count === i, `Count is ${i} after increment`);
+            }
+
+            count = Storage.getVisitorCount(visitorSubdomain);
+            assert(count.success && count.count === 3, 'Final count is 3');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 5: Delete Site', 'info');
+            log('='.repeat(60), 'info');
+            
+            const deleteSubdomain = 'delete2024';
+            Storage.saveSite(deleteSubdomain, {
+                template: 'vip-page',
+                graduateData: { name: 'Test' }
+            });
+
+            assert(Storage.siteExists(deleteSubdomain), 'Site exists before delete');
+            
+            const deleteResult = Storage.deleteSite(deleteSubdomain);
+            assert(deleteResult.success, 'Site deleted successfully');
+            assert(!Storage.siteExists(deleteSubdomain), 'Site does not exist after delete');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 6: Error Handling', 'info');
+            log('='.repeat(60), 'info');
+            
+            let result = Storage.saveSite(null, {});
+            assert(!result.success, 'Null subdomain rejected');
+            
+            result = Storage.saveSite('test', null);
+            assert(!result.success, 'Null site data rejected');
+            
+            Storage.saveSite('errtest', { graduateData: { name: 'Test' } });
+            result = Storage.saveMessage('errtest', null);
+            assert(!result.success, 'Null message rejected');
+            
+            result = Storage.getMessages('nonexistent');
+            assert(!result.success, 'Getting messages from non-existent site fails');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('Test 7: Get All Subdomains', 'info');
+            log('='.repeat(60), 'info');
+            
+            const allSubdomains = Storage.getAllSubdomains();
+            assert(allSubdomains.length > 0, 'Subdomains list is not empty');
+            assert(allSubdomains.includes(subdomain), 'ahmad2024 in list');
+            log(`Found ${allSubdomains.length} subdomains: ${allSubdomains.join(', ')}`, 'info');
+
+            log('\n' + '='.repeat(60), 'info');
+            log('SUMMARY', 'info');
+            log('='.repeat(60), 'info');
+            log(`Total: ${passed + failed} tests`, 'info');
+            log(`Passed: ${passed}`, 'pass');
+            log(`Failed: ${failed}`, failed > 0 ? 'fail' : 'pass');
+            
+            if (failed === 0) {
+                log('\n✓ All tests passed!', 'pass');
+            } else {
+                log(`\n✗ ${failed} test(s) failed`, 'fail');
+            }
+        }
+
+        // Auto-run tests on load
+        window.addEventListener('load', () => {
+            setTimeout(runAllTests, 500);
+        });
+    </script>
+</body>
+</html>

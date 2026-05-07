@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار وحدة التخزين - Storage Module Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        button.danger {
+            background: #f44336;
+        }
+        button.danger:hover {
+            background: #da190b;
+        }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>اختبار وحدة التخزين - Storage Module Test</h1>
+    
+    <div class="test-section">
+        <h2>1. اختبار حفظ وتحميل الموقع (Save & Load Site)</h2>
+        <button onclick="testSaveAndLoad()">تشغيل الاختبار</button>
+        <div id="test1-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. اختبار التحقق من وجود الموقع (Site Exists)</h2>
+        <button onclick="testSiteExists()">تشغيل الاختبار</button>
+        <div id="test2-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. اختبار حفظ واسترجاع الرسائل (Save & Get Messages)</h2>
+        <button onclick="testMessages()">تشغيل الاختبار</button>
+        <div id="test3-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>4. اختبار عداد الزوار (Visitor Counter)</h2>
+        <button onclick="testVisitorCounter()">تشغيل الاختبار</button>
+        <div id="test4-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>5. اختبار حذف الموقع (Delete Site)</h2>
+        <button onclick="testDeleteSite()">تشغيل الاختبار</button>
+        <div id="test5-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>6. اختبار معالجة الأخطاء (Error Handling)</h2>
+        <button onclick="testErrorHandling()">تشغيل الاختبار</button>
+        <div id="test6-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>7. اختبار جميع النطاقات الفرعية (Get All Subdomains)</h2>
+        <button onclick="testGetAllSubdomains()">تشغيل الاختبار</button>
+        <div id="test7-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>إدارة البيانات</h2>
+        <button onclick="viewAllData()">عرض جميع البيانات</button>
+        <button class="danger" onclick="clearAllData()">مسح جميع البيانات</button>
+        <div id="data-view"></div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            element.appendChild(div);
+        }
+
+        function testSaveAndLoad() {
+            const resultId = 'test1-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            // Test data
+            const testSubdomain = 'ahmad2024';
+            const testSiteData = {
+                template: 'vip-page',
+                graduateData: {
+                    name: 'أحمد محمد',
+                    photo: 'data:image/jpeg;base64,test',
+                    welcomeMessage: 'مرحباً بكم في حفل تخرجي',
+                    graduationDate: '2024-06-15T10:00:00Z',
+                    successQuote: 'النهاية مجرد بداية جديدة',
+                    universityPhotos: [],
+                    backgroundMusic: null
+                },
+                messages: [],
+                challengeResponses: [],
+                visitorCount: 0
+            };
+            
+            // Save site
+            log(resultId, 'حفظ الموقع...', 'info');
+            const saveResult = Storage.saveSite(testSubdomain, testSiteData);
+            
+            if (saveResult.success) {
+                log(resultId, '✓ تم حفظ الموقع بنجاح', 'success');
+            } else {
+                log(resultId, `✗ فشل حفظ الموقع: ${saveResult.error}`, 'error');
+                return;
+            }
+            
+            // Load site
+            log(resultId, 'تحميل الموقع...', 'info');
+            const loadResult = Storage.loadSite(testSubdomain);
+            
+            if (loadResult.success && loadResult.data) {
+                log(resultId, '✓ تم تحميل الموقع بنجاح', 'success');
+                
+                // Verify data
+                if (loadResult.data.graduateData.name === testSiteData.graduateData.name) {
+                    log(resultId, '✓ البيانات متطابقة', 'success');
+                } else {
+                    log(resultId, '✗ البيانات غير متطابقة', 'error');
+                }
+                
+                // Check timestamps
+                if (loadResult.data.createdAt && loadResult.data.updatedAt) {
+                    log(resultId, `✓ الطوابع الزمنية موجودة: ${loadResult.data.createdAt}`, 'success');
+                }
+            } else {
+                log(resultId, `✗ فشل تحميل الموقع: ${loadResult.error}`, 'error');
+            }
+        }
+
+        function testSiteExists() {
+            const resultId = 'test2-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            const testSubdomain = 'test2024';
+            
+            // Check non-existent site
+            log(resultId, 'التحقق من موقع غير موجود...', 'info');
+            let exists = Storage.siteExists(testSubdomain);
+            if (!exists) {
+                log(resultId, '✓ الموقع غير موجود (صحيح)', 'success');
+            } else {
+                log(resultId, '✗ الموقع موجود (خطأ)', 'error');
+            }
+            
+            // Create site
+            log(resultId, 'إنشاء موقع جديد...', 'info');
+            Storage.saveSite(testSubdomain, {
+                template: 'memory-book',
+                graduateData: { name: 'Test User' }
+            });
+            
+            // Check existing site
+            log(resultId, 'التحقق من الموقع الجديد...', 'info');
+            exists = Storage.siteExists(testSubdomain);
+            if (exists) {
+                log(resultId, '✓ الموقع موجود (صحيح)', 'success');
+            } else {
+                log(resultId, '✗ الموقع غير موجود (خطأ)', 'error');
+            }
+        }
+
+        function testMessages() {
+            const resultId = 'test3-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            const testSubdomain = 'messages2024';
+            
+            // Create site first
+            log(resultId, 'إنشاء موقع للاختبار...', 'info');
+            Storage.saveSite(testSubdomain, {
+                template: 'vip-page',
+                graduateData: { name: 'Test' }
+            });
+            
+            // Save messages
+            log(resultId, 'حفظ رسائل متعددة...', 'info');
+            const messages = [
+                { text: 'مبروك التخرج!' },
+                { text: 'ألف مبروك يا بطل' },
+                { text: 'نجاح دائم إن شاء الله' }
+            ];
+            
+            messages.forEach((msg, index) => {
+                const result = Storage.saveMessage(testSubdomain, msg);
+                if (result.success) {
+                    log(resultId, `✓ تم حفظ الرسالة ${index + 1}: ${result.messageId}`, 'success');
+                } else {
+                    log(resultId, `✗ فشل حفظ الرسالة ${index + 1}: ${result.error}`, 'error');
+                }
+            });
+            
+            // Get messages
+            log(resultId, 'استرجاع الرسائل...', 'info');
+            const getResult = Storage.getMessages(testSubdomain);
+            
+            if (getResult.success) {
+                log(resultId, `✓ تم استرجاع ${getResult.data.length} رسالة`, 'success');
+                
+                if (getResult.data.length === messages.length) {
+                    log(resultId, '✓ عدد الرسائل صحيح', 'success');
+                } else {
+                    log(resultId, `✗ عدد الرسائل غير صحيح: متوقع ${messages.length}، وجد ${getResult.data.length}`, 'error');
+                }
+                
+                // Check message structure
+                if (getResult.data[0].id && getResult.data[0].timestamp && getResult.data[0].type) {
+                    log(resultId, '✓ بنية الرسالة صحيحة (id, timestamp, type)', 'success');
+                }
+            } else {
+                log(resultId, `✗ فشل استرجاع الرسائل: ${getResult.error}`, 'error');
+            }
+        }
+
+        function testVisitorCounter() {
+            const resultId = 'test4-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            const testSubdomain = 'visitor2024';
+            
+            // Create site
+            log(resultId, 'إنشاء موقع للاختبار...', 'info');
+            Storage.saveSite(testSubdomain, {
+                template: 'challenge-page',
+                graduateData: { name: 'Test' }
+            });
+            
+            // Get initial count
+            log(resultId, 'الحصول على العدد الأولي...', 'info');
+            let countResult = Storage.getVisitorCount(testSubdomain);
+            if (countResult.success) {
+                log(resultId, `✓ العدد الأولي: ${countResult.count}`, 'success');
+            }
+            
+            // Increment counter multiple times
+            log(resultId, 'زيادة العداد 5 مرات...', 'info');
+            for (let i = 0; i < 5; i++) {
+                const incResult = Storage.incrementVisitorCount(testSubdomain);
+                if (incResult.success) {
+                    log(resultId, `✓ الزيارة ${i + 1}: العدد = ${incResult.count}`, 'success');
+                } else {
+                    log(resultId, `✗ فشل زيادة العداد: ${incResult.error}`, 'error');
+                }
+            }
+            
+            // Get final count
+            log(resultId, 'الحصول على العدد النهائي...', 'info');
+            countResult = Storage.getVisitorCount(testSubdomain);
+            if (countResult.success) {
+                if (countResult.count === 5) {
+                    log(resultId, `✓ العدد النهائي صحيح: ${countResult.count}`, 'success');
+                } else {
+                    log(resultId, `✗ العدد النهائي غير صحيح: متوقع 5، وجد ${countResult.count}`, 'error');
+                }
+            }
+        }
+
+        function testDeleteSite() {
+            const resultId = 'test5-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            const testSubdomain = 'delete2024';
+            
+            // Create site
+            log(resultId, 'إنشاء موقع للاختبار...', 'info');
+            Storage.saveSite(testSubdomain, {
+                template: 'vip-page',
+                graduateData: { name: 'Test Delete' }
+            });
+            
+            // Verify it exists
+            if (Storage.siteExists(testSubdomain)) {
+                log(resultId, '✓ الموقع موجود', 'success');
+            }
+            
+            // Delete site
+            log(resultId, 'حذف الموقع...', 'info');
+            const deleteResult = Storage.deleteSite(testSubdomain);
+            
+            if (deleteResult.success) {
+                log(resultId, '✓ تم حذف الموقع بنجاح', 'success');
+            } else {
+                log(resultId, `✗ فشل حذف الموقع: ${deleteResult.error}`, 'error');
+            }
+            
+            // Verify it's gone
+            if (!Storage.siteExists(testSubdomain)) {
+                log(resultId, '✓ الموقع غير موجود بعد الحذف', 'success');
+            } else {
+                log(resultId, '✗ الموقع ما زال موجوداً بعد الحذف', 'error');
+            }
+            
+            // Try to delete non-existent site
+            log(resultId, 'محاولة حذف موقع غير موجود...', 'info');
+            const deleteResult2 = Storage.deleteSite('nonexistent');
+            if (!deleteResult2.success) {
+                log(resultId, `✓ رفض حذف موقع غير موجود: ${deleteResult2.error}`, 'success');
+            }
+        }
+
+        function testErrorHandling() {
+            const resultId = 'test6-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            // Test invalid subdomain
+            log(resultId, 'اختبار نطاق فرعي غير صالح...', 'info');
+            let result = Storage.saveSite(null, {});
+            if (!result.success) {
+                log(resultId, `✓ رفض نطاق فرعي null: ${result.error}`, 'success');
+            }
+            
+            result = Storage.saveSite('', {});
+            if (!result.success) {
+                log(resultId, `✓ رفض نطاق فرعي فارغ: ${result.error}`, 'success');
+            }
+            
+            // Test invalid site data
+            log(resultId, 'اختبار بيانات موقع غير صالحة...', 'info');
+            result = Storage.saveSite('test', null);
+            if (!result.success) {
+                log(resultId, `✓ رفض بيانات null: ${result.error}`, 'success');
+            }
+            
+            // Test invalid message
+            log(resultId, 'اختبار رسالة غير صالحة...', 'info');
+            Storage.saveSite('msgtest', { graduateData: { name: 'Test' } });
+            result = Storage.saveMessage('msgtest', null);
+            if (!result.success) {
+                log(resultId, `✓ رفض رسالة null: ${result.error}`, 'success');
+            }
+            
+            result = Storage.saveMessage('msgtest', { text: '' });
+            // This should actually save empty text, but validation should happen at higher level
+            
+            // Test operations on non-existent site
+            log(resultId, 'اختبار عمليات على موقع غير موجود...', 'info');
+            result = Storage.getMessages('nonexistent');
+            if (!result.success) {
+                log(resultId, `✓ رفض الحصول على رسائل من موقع غير موجود: ${result.error}`, 'success');
+            }
+            
+            result = Storage.incrementVisitorCount('nonexistent');
+            if (!result.success) {
+                log(resultId, `✓ رفض زيادة عداد لموقع غير موجود: ${result.error}`, 'success');
+            }
+        }
+
+        function testGetAllSubdomains() {
+            const resultId = 'test7-result';
+            document.getElementById(resultId).innerHTML = '';
+            
+            // Create multiple sites
+            log(resultId, 'إنشاء مواقع متعددة...', 'info');
+            const subdomains = ['site1', 'site2', 'site3'];
+            
+            subdomains.forEach(subdomain => {
+                Storage.saveSite(subdomain, {
+                    template: 'vip-page',
+                    graduateData: { name: subdomain }
+                });
+            });
+            
+            // Get all subdomains
+            log(resultId, 'الحصول على جميع النطاقات الفرعية...', 'info');
+            const allSubdomains = Storage.getAllSubdomains();
+            
+            log(resultId, `✓ تم العثور على ${allSubdomains.length} نطاق فرعي`, 'success');
+            log(resultId, `النطاقات: ${allSubdomains.join(', ')}`, 'info');
+            
+            // Verify our test sites are included
+            subdomains.forEach(subdomain => {
+                if (allSubdomains.includes(subdomain)) {
+                    log(resultId, `✓ النطاق ${subdomain} موجود في القائمة`, 'success');
+                } else {
+                    log(resultId, `✗ النطاق ${subdomain} غير موجود في القائمة`, 'error');
+                }
+            });
+        }
+
+        function viewAllData() {
+            const resultId = 'data-view';
+            document.getElementById(resultId).innerHTML = '';
+            
+            const data = localStorage.getItem('graduation_vip_sites');
+            if (data) {
+                const parsed = JSON.parse(data);
+                const pre = document.createElement('pre');
+                pre.textContent = JSON.stringify(parsed, null, 2);
+                document.getElementById(resultId).appendChild(pre);
+            } else {
+                log(resultId, 'لا توجد بيانات محفوظة', 'info');
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من مسح جميع البيانات؟')) {
+                localStorage.removeItem('graduation_vip_sites');
+                document.getElementById('data-view').innerHTML = '';
+                log('data-view', '✓ تم مسح جميع البيانات', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

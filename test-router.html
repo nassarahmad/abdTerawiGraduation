@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار Router</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            direction: rtl;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+        #app {
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px solid #007bff;
+            min-height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <h1>اختبار وحدة Router</h1>
+    
+    <div class="test-section">
+        <h2>اختبارات التوجيه</h2>
+        <div id="test-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>اختبار التنقل اليدوي</h2>
+        <button onclick="Router.navigate('/')">الصفحة الرئيسية</button>
+        <button onclick="Router.navigate('/ahmad2024')">صفحة ahmad2024</button>
+        <button onclick="Router.navigate('/ahmad2024/dashboard')">لوحة التحكم</button>
+        <button onclick="Router.navigate('/ahmad2024/setup')">الإعداد</button>
+        <button onclick="Router.navigate('/test123')">صفحة test123</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>المسار الحالي: <span id="current-route"></span></h3>
+        <h3>نوع المسار: <span id="route-type"></span></h3>
+        <h3>النطاق الفرعي: <span id="subdomain"></span></h3>
+    </div>
+    
+    <div id="app">
+        <div class="loading-screen">جاري التحميل...</div>
+    </div>
+
+    <script src="js/router.js"></script>
+    <script>
+        // Test suite
+        const tests = [];
+        
+        function addTest(name, testFn) {
+            tests.push({ name, testFn });
+        }
+        
+        function runTests() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '';
+            
+            tests.forEach(test => {
+                try {
+                    const result = test.testFn();
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = `test-result ${result.pass ? 'pass' : 'fail'}`;
+                    resultDiv.textContent = `${result.pass ? '✓' : '✗'} ${test.name}: ${result.message}`;
+                    resultsDiv.appendChild(resultDiv);
+                } catch (error) {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = 'test-result fail';
+                    resultDiv.textContent = `✗ ${test.name}: خطأ - ${error.message}`;
+                    resultsDiv.appendChild(resultDiv);
+                }
+            });
+        }
+        
+        // Test 1: Parse landing page route
+        addTest('تحليل مسار الصفحة الرئيسية', () => {
+            const parsed = Router.parseRoute('/');
+            const pass = parsed.type === 'landing' && parsed.subdomain === null;
+            return {
+                pass,
+                message: pass ? 'نجح' : `فشل - النوع: ${parsed.type}, النطاق: ${parsed.subdomain}`
+            };
+        });
+        
+        // Test 2: Parse graduate page route
+        addTest('تحليل مسار صفحة الخريج', () => {
+            const parsed = Router.parseRoute('/ahmad2024');
+            const pass = parsed.type === 'graduate-page' && parsed.subdomain === 'ahmad2024';
+            return {
+                pass,
+                message: pass ? 'نجح' : `فشل - النوع: ${parsed.type}, النطاق: ${parsed.subdomain}`
+            };
+        });
+        
+        // Test 3: Parse dashboard route
+        addTest('تحليل مسار لوحة التحكم', () => {
+            const parsed = Router.parseRoute('/ahmad2024/dashboard');
+            const pass = parsed.type === 'dashboard' && parsed.subdomain === 'ahmad2024';
+            return {
+                pass,
+                message: pass ? 'نجح' : `فشل - النوع: ${parsed.type}, النطاق: ${parsed.subdomain}`
+            };
+        });
+        
+        // Test 4: Parse setup route
+        addTest('تحليل مسار الإعداد', () => {
+            const parsed = Router.parseRoute('/ahmad2024/setup');
+            const pass = parsed.type === 'setup' && parsed.subdomain === 'ahmad2024';
+            return {
+                pass,
+                message: pass ? 'نجح' : `فشل - النوع: ${parsed.type}, النطاق: ${parsed.subdomain}`
+            };
+        });
+        
+        // Test 5: Route change callback
+        addTest('استدعاء callback عند تغيير المسار', () => {
+            let callbackCalled = false;
+            let receivedRoute = null;
+            
+            const callback = (route) => {
+                callbackCalled = true;
+                receivedRoute = route;
+            };
+            
+            Router.onRouteChange(callback);
+            Router.navigate('/test-callback');
+            
+            // Wait a bit for the callback
+            setTimeout(() => {
+                Router.offRouteChange(callback);
+            }, 100);
+            
+            const pass = callbackCalled && receivedRoute !== null;
+            return {
+                pass,
+                message: pass ? 'نجح' : 'فشل - لم يتم استدعاء callback'
+            };
+        });
+        
+        // Initialize router
+        Router.init();
+        
+        // Update current route display
+        Router.onRouteChange((route) => {
+            document.getElementById('current-route').textContent = route.raw;
+            document.getElementById('route-type').textContent = route.type;
+            document.getElementById('subdomain').textContent = route.subdomain || 'لا يوجد';
+        });
+        
+        // Run tests after a short delay
+        setTimeout(runTests, 500);
+    </script>
+</body>
+</html>

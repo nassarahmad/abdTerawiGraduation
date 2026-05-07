@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار وحدة التحقق - Validation Module Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            margin: 15px 0;
+            padding: 10px;
+            background: #f9f9f9;
+            border-right: 4px solid #2196F3;
+        }
+        .test-case.pass {
+            border-right-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        .test-case.fail {
+            border-right-color: #f44336;
+            background: #ffebee;
+        }
+        .test-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .test-result {
+            font-size: 14px;
+            color: #666;
+        }
+        .error-message {
+            color: #d32f2f;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        .success-message {
+            color: #388e3c;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        .summary {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>اختبار وحدة التحقق من المدخلات</h1>
+    <p>هذه الصفحة تختبر جميع دوال التحقق في ملف validation.js</p>
+    
+    <button onclick="runAllTests()">تشغيل جميع الاختبارات</button>
+    
+    <div id="results"></div>
+    
+    <script src="js/validation.js"></script>
+    <script>
+        let totalTests = 0;
+        let passedTests = 0;
+        let failedTests = 0;
+        
+        function runAllTests() {
+            totalTests = 0;
+            passedTests = 0;
+            failedTests = 0;
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+            
+            testSubdomainValidation();
+            testMessageValidation();
+            testImageValidation();
+            testAudioValidation();
+            testDateValidation();
+            testRatingValidation();
+            
+            showSummary();
+        }
+        
+        function addTestResult(sectionTitle, testTitle, passed, details) {
+            totalTests++;
+            if (passed) passedTests++;
+            else failedTests++;
+            
+            let section = document.querySelector(`[data-section="${sectionTitle}"]`);
+            if (!section) {
+                section = document.createElement('div');
+                section.className = 'test-section';
+                section.setAttribute('data-section', sectionTitle);
+                section.innerHTML = `<h2>${sectionTitle}</h2>`;
+                document.getElementById('results').appendChild(section);
+            }
+            
+            const testCase = document.createElement('div');
+            testCase.className = `test-case ${passed ? 'pass' : 'fail'}`;
+            testCase.innerHTML = `
+                <div class="test-title">${passed ? '✓' : '✗'} ${testTitle}</div>
+                <div class="test-result">${details}</div>
+            `;
+            section.appendChild(testCase);
+        }
+        
+        function showSummary() {
+            const summary = document.createElement('div');
+            summary.className = 'summary';
+            summary.innerHTML = `
+                <div>إجمالي الاختبارات: ${totalTests}</div>
+                <div style="color: #4CAF50;">نجح: ${passedTests}</div>
+                <div style="color: #f44336;">فشل: ${failedTests}</div>
+                <div>نسبة النجاح: ${((passedTests/totalTests)*100).toFixed(1)}%</div>
+            `;
+            document.getElementById('results').appendChild(summary);
+        }
+        
+        // Test Subdomain Validation
+        function testSubdomainValidation() {
+            const section = 'اختبار التحقق من النطاق الفرعي';
+            
+            // Valid subdomain
+            let result = Validation.validateSubdomain('ahmad2024');
+            addTestResult(section, 'نطاق صحيح: ahmad2024', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            // Too short
+            result = Validation.validateSubdomain('ab');
+            addTestResult(section, 'نطاق قصير جداً: ab', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Too long
+            result = Validation.validateSubdomain('a'.repeat(51));
+            addTestResult(section, 'نطاق طويل جداً (51 حرف)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Invalid characters
+            result = Validation.validateSubdomain('ahmad-2024');
+            addTestResult(section, 'أحرف غير صالحة: ahmad-2024', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Empty string
+            result = Validation.validateSubdomain('');
+            addTestResult(section, 'نطاق فارغ', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+        }
+        
+        // Test Message Validation
+        function testMessageValidation() {
+            const section = 'اختبار التحقق من الرسائل';
+            
+            // Valid message
+            let result = Validation.validateMessage('مبروك التخرج!', 500);
+            addTestResult(section, 'رسالة صحيحة', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            // Empty message
+            result = Validation.validateMessage('', 500);
+            addTestResult(section, 'رسالة فارغة', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Whitespace only
+            result = Validation.validateMessage('   ', 500);
+            addTestResult(section, 'مسافات فقط', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Too long for VIP (>500)
+            result = Validation.validateMessage('a'.repeat(501), 500);
+            addTestResult(section, 'رسالة طويلة جداً (501 حرف)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            // Valid for Memory Book (300 chars)
+            result = Validation.validateMessage('a'.repeat(250), 300);
+            addTestResult(section, 'رسالة صحيحة لكتاب الذكريات (250 حرف)', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+        }
+        
+        // Test Image Validation
+        function testImageValidation() {
+            const section = 'اختبار التحقق من الصور';
+            
+            // Create mock File objects
+            const validImage = new File(['x'.repeat(1000)], 'test.jpg', { type: 'image/jpeg' });
+            let result = Validation.validateImage(validImage);
+            addTestResult(section, 'صورة JPEG صحيحة', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            const pngImage = new File(['x'.repeat(1000)], 'test.png', { type: 'image/png' });
+            result = Validation.validateImage(pngImage);
+            addTestResult(section, 'صورة PNG صحيحة', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            const webpImage = new File(['x'.repeat(1000)], 'test.webp', { type: 'image/webp' });
+            result = Validation.validateImage(webpImage);
+            addTestResult(section, 'صورة WebP صحيحة', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            const invalidType = new File(['x'.repeat(1000)], 'test.gif', { type: 'image/gif' });
+            result = Validation.validateImage(invalidType);
+            addTestResult(section, 'نوع صورة غير مدعوم (GIF)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            const tooLarge = new File(['x'.repeat(6 * 1024 * 1024)], 'large.jpg', { type: 'image/jpeg' });
+            result = Validation.validateImage(tooLarge);
+            addTestResult(section, 'صورة كبيرة جداً (>5MB)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+        }
+        
+        // Test Audio Validation
+        function testAudioValidation() {
+            const section = 'اختبار التحقق من الملفات الصوتية';
+            
+            const validMp3 = new File(['x'.repeat(1000)], 'music.mp3', { type: 'audio/mpeg' });
+            let result = Validation.validateAudio(validMp3);
+            addTestResult(section, 'ملف MP3 صحيح', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            const validWav = new File(['x'.repeat(1000)], 'music.wav', { type: 'audio/wav' });
+            result = Validation.validateAudio(validWav);
+            addTestResult(section, 'ملف WAV صحيح', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            const invalidType = new File(['x'.repeat(1000)], 'music.ogg', { type: 'audio/ogg' });
+            result = Validation.validateAudio(invalidType);
+            addTestResult(section, 'نوع ملف غير مدعوم (OGG)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            const tooLarge = new File(['x'.repeat(11 * 1024 * 1024)], 'large.mp3', { type: 'audio/mpeg' });
+            result = Validation.validateAudio(tooLarge);
+            addTestResult(section, 'ملف كبير جداً (>10MB)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+        }
+        
+        // Test Date Validation
+        function testDateValidation() {
+            const section = 'اختبار التحقق من التاريخ';
+            
+            // Valid ISO 8601 dates
+            let result = Validation.validateDate('2024-06-15T10:00:00Z');
+            addTestResult(section, 'تاريخ ISO 8601 صحيح مع الوقت', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            result = Validation.validateDate('2024-06-15');
+            addTestResult(section, 'تاريخ ISO 8601 صحيح بدون وقت', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            result = Validation.validateDate('2024-12-31T23:59:59.999Z');
+            addTestResult(section, 'تاريخ ISO 8601 مع ميلي ثانية', 
+                result.valid && result.errors.length === 0,
+                `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            
+            // Invalid dates
+            result = Validation.validateDate('15/06/2024');
+            addTestResult(section, 'صيغة تاريخ غير صحيحة (DD/MM/YYYY)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            result = Validation.validateDate('invalid-date');
+            addTestResult(section, 'تاريخ غير صحيح', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            result = Validation.validateDate('');
+            addTestResult(section, 'تاريخ فارغ', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+        }
+        
+        // Test Rating Validation
+        function testRatingValidation() {
+            const section = 'اختبار التحقق من التقييم';
+            
+            // Valid ratings
+            for (let i = 1; i <= 10; i++) {
+                let result = Validation.validateRating(i);
+                addTestResult(section, `تقييم صحيح: ${i}`, 
+                    result.valid && result.errors.length === 0,
+                    `النتيجة: ${result.valid ? 'صحيح' : 'خطأ'}`);
+            }
+            
+            // Invalid ratings
+            let result = Validation.validateRating(0);
+            addTestResult(section, 'تقييم أقل من الحد الأدنى (0)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            result = Validation.validateRating(11);
+            addTestResult(section, 'تقييم أكبر من الحد الأقصى (11)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            result = Validation.validateRating(5.5);
+            addTestResult(section, 'تقييم غير صحيح (5.5)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+            
+            result = Validation.validateRating('abc');
+            addTestResult(section, 'تقييم غير رقمي (abc)', 
+                !result.valid && result.errors.length > 0,
+                `رسالة الخطأ: ${result.errors[0]?.message || 'لا يوجد'}`);
+        }
+        
+        // Run tests on page load
+        window.addEventListener('load', runAllTests);
+    </script>
+</body>
+</html>
